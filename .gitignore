@@ -1,0 +1,14 @@
+# Git'in takip ETMEYECEGI dosyalar.
+
+# Ham veri: Quranic Arabic Corpus kendi lisansiyla dagitiliyor.
+# Depoya koymak yerine README'de nereden indirilecegini yaziyoruz.
+data/raw/
+
+# Python'un otomatik olusturdugu gecici dosyalar
+__pycache__/
+*.pyc
+
+# Editor / isletim sistemi dosyalari
+.vscode/
+Thumbs.db
+desktop.ini
