@@ -45,7 +45,13 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - ✅ `etl/buckwalter.py` — Buckwalter → Arapça (harekeler dahil) modülü
 - ✅ `etl/02_top_roots.py` — en sık geçen kökler
 - ✅ Git + GitHub kurulumu, ilk commit
-- ⏭️ Sıradaki: ETL — kökler, lemmalar, kelimeler, sureler için temiz tablolar (CSV). Sonra PostgreSQL kurulumu (Docker yok; doğrudan kurulum düşünülebilir).
+- ✅ ETL tabloları (`data/processed/`, git'e eklenmez, betiklerle yeniden üretilir):
+  - `03_build_roots.py` → roots.csv (1.642 kök: 1.602 üçlü, 40 dörtlü)
+  - `04_build_lemmas.py` → lemmas.csv (4.832 lemma, 4.657'si köklü; her lemmanın en fazla 1 kökü var)
+  - `05_build_words.py` → words.csv (77.429 kelime; 3.307'si lemmasız: mukattaa harfleri, bağımsız zamirler)
+  - Kural: kelimede birden fazla lemma varsa köklü olan seçilir. Tek istisna 20:94:2 (yebne'umme, ibn+umm); bu yüzden kelime→lemma→kök zinciriyle 49.967 köklü kelime çıkar (ham sayım 49.968). Raporda dipnot.
+- Öğrenci öğrendi: değişken, sözlük (dict), CSV, kök/lemma/kelime hiyerarşisi, yabancı anahtar ve JOIN mantığı (elle).
+- ⏭️ Sıradaki: sureler tablosu (Tanzil metadata: sure adları, ayet sayıları, Mekki/Medeni). Sonra PostgreSQL kurulumu (Docker yok; doğrudan kurulum) ve CSV'lerin yüklenmesi.
 
 ## Ortam
 
