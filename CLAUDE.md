@@ -36,8 +36,22 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 
 ## Takvim
 
-- Finaller 7 Ocak 2027'de başlıyor; ara rapor o civarda.
+- Finaller 7 Ocak 2027'de başlıyor; ara rapor o civarda. Final teslim: Mayıs sonu 2027 (Haziran yedek).
 - Ara rapor hedefi: veri okunmuş, sayılar doğrulanmış, temiz tablolar çıkarılmış, PostgreSQL'e yüklenmiş; mimari/ER şeması.
+
+| Dönem | Tarih (tahmini) | İş |
+| --- | --- | --- |
+| 1. Veri | 14 Ara – 3 Oca | ETL, sureler tablosu, PostgreSQL kurulum + yükleme |
+| Ara rapor | 4 – 7 Oca | Veri seti, sayılar, şema |
+| Finaller | ~7 – 24 Oca | Ara (projeye dokunulmaz) |
+| 2. Sorgular + API | ~25 Oca – 14 Şub (tatil, hafif) | SQL sorguları, FastAPI servisleri |
+| 3. Arayüz temel | 15 Şub – 14 Mar | React öğrenme, kök arama, Cytoscape.js ilk graf |
+| 4. Arayüz zengin | 15 Mar – 4 Nis | Genişleyen graf, RTL, meal paneli |
+| 5. Analitik | 5 – 25 Nis | Co-occurrence, PMI, PageRank, Louvain (AS1, AS3) — gecikmede ilk kısılacak yer (bölüm formunda yok) |
+| 6. Test + yayın | 26 Nis – 9 May | Performans, uzman değerlendirmesi (AS2), deploy |
+| 7. Tez + sunum | 10 – 31 May | Rapor, sunum, prova |
+
+- AS2 için 2–3 ilahiyat/Arapça değerlendirici Mart'ta aranmaya başlanmalı.
 
 ## Durum
 
