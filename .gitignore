@@ -4,6 +4,9 @@
 # Depoya koymak yerine README'de nereden indirilecegini yaziyoruz.
 data/raw/
 
+# Islenmis veri: etl betikleri her an yeniden uretebilir.
+data/processed/
+
 # Python'un otomatik olusturdugu gecici dosyalar
 __pycache__/
 *.pyc
