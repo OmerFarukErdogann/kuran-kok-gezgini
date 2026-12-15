@@ -29,6 +29,15 @@ python etl/05_build_words.py
 python etl/06_build_surahs.py
 ```
 
+## Veritabanı
+
+PostgreSQL 18 ile denendi. `kuran_kok` adında UTF8 bir veritabanı oluşturun, sonra (Git Bash):
+
+```bash
+psql -U postgres -d kuran_kok -f db/01_schema.sql   # boş tablolar
+psql -U postgres -d kuran_kok -f db/02_load.sql     # CSV'leri yükle
+```
+
 ## İlk bulgular (v0.4)
 
 | | Sayı |

@@ -66,8 +66,11 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
   - Kural: kelimede birden fazla lemma varsa köklü olan seçilir. Tek istisna 20:94:2 (yebne'umme, ibn+umm); bu yüzden kelime→lemma→kök zinciriyle 49.967 köklü kelime çıkar (ham sayım 49.968). Raporda dipnot.
 - Öğrenci öğrendi: değişken, sözlük (dict), CSV, kök/lemma/kelime hiyerarşisi, yabancı anahtar ve JOIN mantığı (elle).
 - ✅ `06_build_surahs.py` → surahs.csv (114 sure, 86 Mekki / 28 Medeni; kaynak Tanzil quran-data.xml, CC-BY; Türkçe adlar betikte elle). Ayet sayıları 114 surenin hepsinde corpus ile aynı.
-- ⏭️ Sıradaki: PostgreSQL kurulumu (Docker yok; doğrudan kurulum), tablo şeması ve CSV'lerin yüklenmesi.
+- ✅ PostgreSQL 18.7 kuruldu (yerel, port 5432, kullanıcı `postgres`; şifre öğrencide, sohbete yazılmaz). Veritabanı: `kuran_kok` (UTF8).
+- ✅ `db/01_schema.sql` (4 tablo, birincil/yabancı anahtarlar; pgAdmin'de çalıştırıldı) ve `db/02_load.sql` (psql `\copy`, tek transaction). Yüklenen: 114 / 1.642 / 4.832 / 77.429.
+- ✅ Öğrenci ilk JOIN sorgusunu çalıştırdı (kelime → lemma → kök, 1:1:3 → رحم).
+- ⏭️ Sıradaki: ters yönde sorgular (kök → lemmalar → ayetler), GROUP BY, indeksler; sonra ara rapor (ER şeması, sayılar).
 
 ## Ortam
 
-Windows, Python 3.15, Git, Node.js kurulu. PostgreSQL ve Docker yok. Betikler proje kökünden: `python etl/<dosya>.py`. VS Code terminali başka projenin (hmac-license-demo) bozuk .venv'ini açarsa önce `deactivate`.
+Windows, Python 3.15, Git, Node.js kurulu. PostgreSQL 18 ve pgAdmin 4 kurulu, Docker yok. **Öğrencinin VS Code terminali Git Bash** (PowerShell komutu verme). Betikler proje kökünden: `python etl/<dosya>.py`. VS Code terminali başka projenin (hmac-license-demo) bozuk .venv'ini açarsa önce `deactivate`.
