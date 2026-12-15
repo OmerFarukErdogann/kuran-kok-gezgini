@@ -65,8 +65,9 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
   - `05_build_words.py` → words.csv (77.429 kelime; 3.307'si lemmasız: mukattaa harfleri, bağımsız zamirler)
   - Kural: kelimede birden fazla lemma varsa köklü olan seçilir. Tek istisna 20:94:2 (yebne'umme, ibn+umm); bu yüzden kelime→lemma→kök zinciriyle 49.967 köklü kelime çıkar (ham sayım 49.968). Raporda dipnot.
 - Öğrenci öğrendi: değişken, sözlük (dict), CSV, kök/lemma/kelime hiyerarşisi, yabancı anahtar ve JOIN mantığı (elle).
-- ⏭️ Sıradaki: sureler tablosu (Tanzil metadata: sure adları, ayet sayıları, Mekki/Medeni). Sonra PostgreSQL kurulumu (Docker yok; doğrudan kurulum) ve CSV'lerin yüklenmesi.
+- ✅ `06_build_surahs.py` → surahs.csv (114 sure, 86 Mekki / 28 Medeni; kaynak Tanzil quran-data.xml, CC-BY; Türkçe adlar betikte elle). Ayet sayıları 114 surenin hepsinde corpus ile aynı.
+- ⏭️ Sıradaki: PostgreSQL kurulumu (Docker yok; doğrudan kurulum), tablo şeması ve CSV'lerin yüklenmesi.
 
 ## Ortam
 
-Windows, Python 3.13, Git, Node.js kurulu. PostgreSQL ve Docker yok. Betikler proje kökünden: `python etl/<dosya>.py`.
+Windows, Python 3.15, Git, Node.js kurulu. PostgreSQL ve Docker yok. Betikler proje kökünden: `python etl/<dosya>.py`. VS Code terminali başka projenin (hmac-license-demo) bozuk .venv'ini açarsa önce `deactivate`.
