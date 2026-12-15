@@ -69,7 +69,8 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - ✅ PostgreSQL 18.7 kuruldu (yerel, port 5432, kullanıcı `postgres`; şifre öğrencide, sohbete yazılmaz). Veritabanı: `kuran_kok` (UTF8).
 - ✅ `db/01_schema.sql` (4 tablo, birincil/yabancı anahtarlar; pgAdmin'de çalıştırıldı) ve `db/02_load.sql` (psql `\copy`, tek transaction). Yüklenen: 114 / 1.642 / 4.832 / 77.429.
 - ✅ Öğrenci ilk JOIN sorgusunu çalıştırdı (kelime → lemma → kök, 1:1:3 → رحم).
-- ⏭️ Sıradaki: ters yönde sorgular (kök → lemmalar → ayetler), GROUP BY, indeksler; sonra ara rapor (ER şeması, sayılar).
+- ✅ `db/03_queries.sql`: kelime→kök, kök→lemmalar, kökün surelere dağılımı (GROUP BY). Öğrenci üçünü de pgAdmin'de çalıştırdı.
+- ⏭️ Sıradaki: kökün geçtiği ayetler, indeksler ve sorgu süresi ölçümü; sonra ara rapor (ER şeması, sayılar).
 
 ## Ortam
 
