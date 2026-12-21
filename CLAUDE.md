@@ -18,6 +18,7 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
   - Kodu yazabilirsin ama her satırı Türkçe yorumla, sonra öğrenciye **kendisi çalıştırsın**, kısa bir kavrama sorusu sor.
   - Aynı anda birden fazla yeni kavram sorma (bir kez "neyi sorduğunu anlamadım" dedi).
   - Konuşma dili Türkçe. Kod içi yorumlar Türkçe (ASCII harflerle).
+- **21 Ara 2026: Öğrenci "şu ana kadar ne yaptığımızı, lemma/kök/form ne demek hiç bilmiyorum" dedi.** Komutları çalıştırıp doğru sonucu yapıştırması anladığı anlamına gelmiyor. Tempo fazla hızlıydı. Yeni konuya geçmeden önce büyük resmi tek örnek üzerinden sade dille tekrar et; öğrencinin kendi cümleleriyle anlatmasını iste; teknik terimi ancak örnekten sonra ver. Rapor yazımından önce `docs/proje-ozeti.md` gibi sade bir özet birlikte oluşturulmalı.
 - Her oturum sonunda: `git add .` → `git commit -m "..."` → `git push` (öğrenci kendisi çalıştırır).
 
 ## Kapsam kararları
