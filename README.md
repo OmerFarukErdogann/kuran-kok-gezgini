@@ -36,6 +36,8 @@ PostgreSQL 18 ile denendi. `kuran_kok` adında UTF8 bir veritabanı oluşturun, 
 ```bash
 psql -U postgres -d kuran_kok -f db/01_schema.sql   # boş tablolar
 psql -U postgres -d kuran_kok -f db/02_load.sql     # CSV'leri yükle
+psql -U postgres -d kuran_kok -f db/04_indexes.sql  # indeksler
+psql -U postgres -d kuran_kok -f db/05_ayahs.sql    # ayet metinleri tablosu
 ```
 
 ## İlk bulgular (v0.4)

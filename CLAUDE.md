@@ -70,7 +70,9 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - ✅ `db/01_schema.sql` (4 tablo, birincil/yabancı anahtarlar; pgAdmin'de çalıştırıldı) ve `db/02_load.sql` (psql `\copy`, tek transaction). Yüklenen: 114 / 1.642 / 4.832 / 77.429.
 - ✅ Öğrenci ilk JOIN sorgusunu çalıştırdı (kelime → lemma → kök, 1:1:3 → رحم).
 - ✅ `db/03_queries.sql`: kelime→kök, kök→lemmalar, kökün surelere dağılımı (GROUP BY). Öğrenci üçünü de pgAdmin'de çalıştırdı.
-- ⏭️ Sıradaki: kökün geçtiği ayetler, indeksler ve sorgu süresi ölçümü; sonra ara rapor (ER şeması, sayılar).
+- ✅ `db/04_indexes.sql` (lemmas.root_id, words.lemma_id, words(surah,ayah)) ve `db/05_ayahs.sql` (ayet metinleri önceden kurulu, 6.236 satır; denormalizasyon). Öğrenci pgAdmin'de çalıştırdı. Ölçümler `docs/olcumler.md`: Alh sorgusu ~286 → ~192 → ~12,8 ms (~22×).
+- Öğrenci öğrendi: string_agg, aynı tabloyu takma adla iki kez kullanma, EXPLAIN ANALYZE, indeks, denormalizasyon.
+- ⏭️ Sıradaki: ara rapor (veri seti, şema/ER diyagramı, sayılar, ölçümler). Sonra tatilde FastAPI.
 
 ## Ortam
 

@@ -29,3 +29,37 @@ JOIN surahs ON surahs.surah_id = words.surah
 WHERE roots.root_bw = 'rHm'
 GROUP BY surahs.surah_id, surahs.name_tr
 ORDER BY adet DESC, surahs.surah_id;
+
+-- 4) AYET METNINI KURMAK: bir ayetin kelimelerini sirasiyla yan yana dizmek
+--    96:4 -> ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ
+SELECT string_agg(form_ar, ' ' ORDER BY word_no) AS ayet
+FROM words
+WHERE surah = 96 AND ayah = 4;
+
+-- 5) KOKUN GECTIGI AYETLER, METINLERIYLE: sitedeki ayet panelinin sorgusu
+--    Ayet metni 05_ayahs.sql ile onceden kurulan ayahs tablosundan gelir.
+--    qlm -> 4 satir (Al-i Imran 44, Lokman 27, Kalem 1, Alak 4)
+--    Alh -> 2851 satir, ~13 ms (olcumler: docs/olcumler.md)
+SELECT surahs.name_tr, kelime.ayah, kelime.form_ar, ayahs.text_ar
+FROM roots
+JOIN lemmas ON lemmas.root_id = roots.root_id
+JOIN words AS kelime ON kelime.lemma_id = lemmas.lemma_id
+JOIN ayahs  ON ayahs.surah = kelime.surah AND ayahs.ayah = kelime.ayah
+JOIN surahs ON surahs.surah_id = kelime.surah
+WHERE roots.root_bw = 'qlm'
+ORDER BY kelime.word_id;
+
+-- 5b) AYNI SORGUNUN ESKI HALI (ayahs tablosu olmadan, karsilastirma icin)
+--    words tablosu iki kez kullaniliyor:
+--      kelime   -> koku aranan kelime
+--      ayetteki -> o kelimenin ayetindeki butun kelimeler
+SELECT surahs.name_tr, kelime.ayah, kelime.form_ar,
+       string_agg(ayetteki.form_ar, ' ' ORDER BY ayetteki.word_no) AS ayet
+FROM roots
+JOIN lemmas ON lemmas.root_id = roots.root_id
+JOIN words AS kelime   ON kelime.lemma_id = lemmas.lemma_id
+JOIN words AS ayetteki ON ayetteki.surah = kelime.surah AND ayetteki.ayah = kelime.ayah
+JOIN surahs ON surahs.surah_id = kelime.surah
+WHERE roots.root_bw = 'qlm'
+GROUP BY surahs.name_tr, kelime.word_id, kelime.ayah, kelime.form_ar
+ORDER BY kelime.word_id;
