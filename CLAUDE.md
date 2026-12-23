@@ -73,7 +73,10 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - ✅ `db/03_queries.sql`: kelime→kök, kök→lemmalar, kökün surelere dağılımı (GROUP BY). Öğrenci üçünü de pgAdmin'de çalıştırdı.
 - ✅ `db/04_indexes.sql` (lemmas.root_id, words.lemma_id, words(surah,ayah)) ve `db/05_ayahs.sql` (ayet metinleri önceden kurulu, 6.236 satır; denormalizasyon). Öğrenci pgAdmin'de çalıştırdı. Ölçümler `docs/olcumler.md`: Alh sorgusu ~286 → ~192 → ~12,8 ms (~22×).
 - Öğrenci öğrendi: string_agg, aynı tabloyu takma adla iki kez kullanma, EXPLAIN ANALYZE, indeks, denormalizasyon.
-- ⏭️ Sıradaki: ara rapor (veri seti, şema/ER diyagramı, sayılar, ölçümler). Sonra tatilde FastAPI.
+- ✅ `docs/proje-ozeti.md` öğrenciyle soru-cevapla yazıldı (23 Ara). Öğrencinin zorlandığı yerler: dosya satır yapısı, neden PostgreSQL ("bilmem"), indeks adını hatırlayamadı. Kök/lemma/form ve tablo zincirini (kelime→lemma→kök) doğru anlattı.
+- ✅ 23 Ara: Öğrenci 1 dakikalık anlatımı kendi cümleleriyle kurdu (özetin başında "Kısaca"). Özete terimler sözlüğü eklendi.
+- ✅ Ara rapor formu dolduruldu: Masaüstü/"Ara Rapor - Omer Faruk Erdogan.docx" ve .pdf (aşama 3/10, TÜBİTAK 2209-A). Hocanın orijinali "Bitirme Projesi Ara Rapor Formu.docx" değiştirilmedi. Öğrenci no 2311505274.
+- ⏭️ Teslim: **6 Ocak 2027 mesai bitimi**, rtintin@bandirma.edu.tr adresine e-posta; ek olarak TÜBİTAK başvurusunun ekran görüntüsü/PDF. Hocaya projede gelinen aşama da gösterilecek (pgAdmin demosu + GitHub + özet). Sonra tatilde FastAPI.
 
 ## Ortam
 

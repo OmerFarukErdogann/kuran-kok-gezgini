@@ -3,6 +3,13 @@
 Bu belge, projenin ne olduğunu ve şu ana kadar ne yapıldığını sade bir dille anlatır.
 Ara raporun iskeletidir.
 
+## Kısaca (1 dakikalık anlatım)
+
+> Kur'an'daki kökleri, lemmaları ve ayetleri gösteren bir site yapıyoruz. Kullanıcı bir
+> köke tıklayınca o kökten türeyen kelimeler ağ şeklinde açılıyor. Veriyi Leeds
+> Üniversitesi'nin hazırladığı kaynaktan aldık. Bu veriyi düzenleyip veritabanına koyduk.
+> Veritabanında 77.429 kelime ve 1.642 kök var.
+
 ## 1. Proje ne yapıyor?
 
 Kur'an-ı Kerim'deki kelimelerin köklerini, lemmalarını ve geçtikleri ayetleri gösteren
@@ -143,3 +150,25 @@ Sırada bu veriyi kullanıcıya gösterecek kısımlar var.
 | Analiz | 5 – 25 Nisan | Hangi kökler birlikte geçiyor, hangi kökler "köprü" görevi görüyor (TÜBİTAK kısmı) |
 | Test ve yayın | 26 Nisan – 9 Mayıs | Hız testleri, alan uzmanlarının değerlendirmesi, sitenin internete açılması |
 | Tez ve sunum | 10 – 31 Mayıs | Bitirme raporu ve jüri sunumu |
+
+## Terimler sözlüğü
+
+| Terim | Basitçe | Projede |
+| --- | --- | --- |
+| Kök | Kelime ailesinin özü | ق-ل-م (k-l-m) |
+| Lemma | Kelimenin sözlükteki hali | قَلَم (kalem) |
+| Form | Kelimenin metinde geçtiği hali | بِٱلْقَلَمِ (kalem ile) |
+| CSV | Virgülle ayrılmış, en basit tablo dosyası | `data/processed/*.csv` |
+| ETL | Veriyi al, düzenle, yerine koy (pazardan sebze alıp yıkayıp dolaba koymak gibi) | Corpus → Python → PostgreSQL |
+| İlişkisel veritabanı | Tabloları numaralarla birbirine bağlayan veritabanı | PostgreSQL: kelime → lemma → kök |
+| Yabancı anahtar | Başka tablodaki bir satırın numarası | Kelimedeki "lemma numarası: 11" |
+| SQL / sorgu | Veritabanına soru sorma dili / sorulan soru | `db/03_queries.sql` |
+| İndeks | Kitabın sonundaki dizin | Sorguları hızlandırdı |
+| Denormalizasyon | Hız için aynı bilgiyi iki yerde tutmak | Ayetler tablosu |
+| Graf | Noktaların (düğümlerin) çizgilerle bağlandığı yapı | Kök ve etrafında dallanan kelimeler |
+| API | Restorandaki garson: site sipariş verir, API veritabanından getirir | (yapılacak) |
+| FastAPI | API'yi yazmak için Python aracı | (yapılacak) |
+| React | Web sitesinin görünen yüzünü yapma aracı | (yapılacak) |
+| Cytoscape.js | Ekrana ağ (noktalar ve çizgiler) çizen araç | (yapılacak) |
+| PageRank | Ağdaki en önemli noktaları bulma yöntemi (Google'ın fikri) | En merkezi kökler (yapılacak) |
+| Louvain | Ağda birbirine sıkı bağlı grupları bulma yöntemi | Birlikte geçen kök grupları (yapılacak) |
