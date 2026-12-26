@@ -76,7 +76,8 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - ✅ `docs/proje-ozeti.md` öğrenciyle soru-cevapla yazıldı (23 Ara). Öğrencinin zorlandığı yerler: dosya satır yapısı, neden PostgreSQL ("bilmem"), indeks adını hatırlayamadı. Kök/lemma/form ve tablo zincirini (kelime→lemma→kök) doğru anlattı.
 - ✅ 23 Ara: Öğrenci 1 dakikalık anlatımı kendi cümleleriyle kurdu (özetin başında "Kısaca"). Özete terimler sözlüğü eklendi.
 - ✅ Ara rapor formu dolduruldu: Masaüstü/"Ara Rapor - Omer Faruk Erdogan.docx" ve .pdf (aşama 3/10, TÜBİTAK 2209-A). Hocanın orijinali "Bitirme Projesi Ara Rapor Formu.docx" değiştirilmedi. Öğrenci no 2311505274.
-- ⏭️ Teslim: **6 Ocak 2027 mesai bitimi**, rtintin@bandirma.edu.tr adresine e-posta; ek olarak TÜBİTAK başvurusunun ekran görüntüsü/PDF. Hocaya projede gelinen aşama da gösterilecek (pgAdmin demosu + GitHub + özet). Sonra tatilde FastAPI.
+- ✅ 24 Ara: Öğrenci ara rapor işini hallettiğini söyledi (form + TÜBİTAK eki, e-posta). Hocaya gösterim gerekirse: pgAdmin demosu + GitHub + özet.
+- ⏭️ Sıradaki: FastAPI (API = site ile veritabanı arasındaki "garson"). Finaller ~7–24 Ocak; arada ara verilecek.
 
 ## Ortam
 
