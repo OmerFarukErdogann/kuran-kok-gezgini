@@ -7,11 +7,14 @@
 # Sonra tarayicida ac:  http://127.0.0.1:8000/kok/klm
 # Durdurmak icin terminalde: Ctrl+C
 
+from functools import lru_cache
 from pathlib import Path
 
 import psycopg                        # PostgreSQL ile konusan paket
 from dotenv import dotenv_values      # .env dosyasini okuyan paket
 from fastapi import FastAPI, HTTPException, Query
+
+from api.arama import ara, dizin_kur  # kendi yazdigimiz arama modulu
 
 app = FastAPI(title="Kuran Kök Gezgini API")
 
@@ -145,3 +148,24 @@ def ayetleri_getir(kok: str, sayfa: int = Query(1, ge=1, le=1000)):
         })
 
     return {"ayet_sayisi": toplam, "sayfa": sayfa, "ayetler": ayetler}
+
+
+@lru_cache(maxsize=1)            # ilk aramada bir kez calisir, sonucu aklinda tutar
+def arama_dizini():
+    with veritabanina_baglan() as baglanti:
+        return dizin_kur(baglanti.execute(
+            """
+            SELECT roots.root_bw, roots.root_ar, roots.frequency,
+                   lemmas.lemma_bw, lemmas.lemma_ar, lemmas.frequency
+            FROM roots
+            JOIN lemmas ON lemmas.root_id = roots.root_id
+            ORDER BY lemmas.frequency DESC, lemmas.lemma_id
+            """
+        ).fetchall())
+
+
+# Arama kutusu. Ornek: /ara?q=kalem
+@app.get("/ara")
+def kok_ara(q: str = Query(min_length=1, max_length=50)):
+    sonuclar = ara(arama_dizini(), q)
+    return {"aranan": q, "sonuc_sayisi": len(sonuclar), "sonuclar": sonuclar}

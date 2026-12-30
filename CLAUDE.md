@@ -83,7 +83,8 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - Veride köklerin Türkçe anlamı yok; kaynak ileride bulunacak.
 - ✅ 30 Ara: API'nin üç temel adresi hazır: `/kok/{kok}`, `/kok/{kok}/lemmalar`, `/kok/{kok}/ayetler?sayfa=N` (20'şer ayet; ayet tekrarsız, geçen kelimeler liste). Doğrulama: klm → 75 kelime, 71 ayet, 7 lemma (öğrencinin Google'dan bulduğu sayılarla aynı). Öğrenci grafta ortada kök, etrafında lemmalar olacağını kendisi söyledi.
 - İyileştirme notu: her istekte yeni veritabanı bağlantısı açılıyor (~115 ms); bağlantı havuzu (psycopg_pool) ile düşürülebilir.
-- ⏭️ Sıradaki: kök arama adresi (Türkçe/Arapça yazınca kök bulma), lemmaya göre ayetler, bağlantı havuzu; sonra React arayüzü. Finaller ~7–24 Ocak; arada ara verilecek.
+- ✅ 30 Ara: `/ara?q=...` (`api/arama.py`): Türkçe ya da Arapça yazıdan kök bulur. Yöntem: sesli harfler atılıp sessiz "iskelet" karşılaştırılır (kalem → klm), sıralama okunuş benzerliğiyle. 33 örnekte beklenen kök ilk sırada; "kalem"de klm ve qlm eşit (ikisi de çıkar). Anlamdan arama YOK ("namaz" sonuç vermez, "salat" verir).
+- ⏭️ Sıradaki: React arayüzü (arama kutusu → graf → ayetler). API'de kalanlar: lemmaya göre ayetler, bağlantı havuzu. Finaller ~7–24 Ocak; arada ara verilecek.
 
 ## Ortam
 
