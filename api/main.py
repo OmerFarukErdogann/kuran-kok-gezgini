@@ -57,3 +57,35 @@ def kok_getir(kok: str):
         raise HTTPException(status_code=404, detail="Bu kök bulunamadı")
 
     return {"kok": satir[0], "harf_sayisi": satir[1], "gecme_sayisi": satir[2]}
+
+
+# Veritabanindaki kisa tur kodlarinin Turkcesi. Listede olmayan kod oldugu gibi kalir.
+TURLER = {"N": "isim", "V": "fiil", "ADJ": "sıfat", "PN": "özel isim"}
+
+
+# Bir kokten tureyen kelimeler (lemmalar). Ornek: /kok/klm/lemmalar
+# Sitede kokun etrafinda dallanacak kelimeler buradan gelecek.
+@app.get("/kok/{kok}/lemmalar")
+def lemmalari_getir(kok: str):
+    with veritabanina_baglan() as baglanti:
+        # db/03_queries.sql dosyasindaki 2. sorgunun aynisi
+        satirlar = baglanti.execute(
+            """
+            SELECT lemmas.lemma_ar, lemmas.pos, lemmas.frequency
+            FROM roots
+            JOIN lemmas ON lemmas.root_id = roots.root_id
+            WHERE roots.root_bw = %s
+            ORDER BY lemmas.frequency DESC, lemmas.lemma_id
+            """,
+            (kok,),
+        ).fetchall()             # fetchall: butun satirlari getir
+
+    if not satirlar:
+        raise HTTPException(status_code=404, detail="Bu kök bulunamadı")
+
+    # Her satiri "isim: deger" bicimine cevirip listeye koy
+    lemmalar = []
+    for lemma, tur, sayi in satirlar:
+        lemmalar.append({"lemma": lemma, "tur": TURLER.get(tur, tur), "gecme_sayisi": sayi})
+
+    return {"lemma_sayisi": len(lemmalar), "lemmalar": lemmalar}
