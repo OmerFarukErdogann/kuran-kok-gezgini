@@ -75,7 +75,7 @@ def lemmalari_getir(kok: str):
         # db/03_queries.sql dosyasindaki 2. sorgunun aynisi
         satirlar = baglanti.execute(
             """
-            SELECT lemmas.lemma_ar, lemmas.pos, lemmas.frequency
+            SELECT lemmas.lemma_id, lemmas.lemma_ar, lemmas.pos, lemmas.frequency
             FROM roots
             JOIN lemmas ON lemmas.root_id = roots.root_id
             WHERE roots.root_bw = %s
@@ -89,8 +89,8 @@ def lemmalari_getir(kok: str):
 
     # Her satiri "isim: deger" bicimine cevirip listeye koy
     lemmalar = []
-    for lemma, tur, sayi in satirlar:
-        lemmalar.append({"lemma": lemma, "tur": TURLER.get(tur, tur), "gecme_sayisi": sayi})
+    for lemma_no, lemma, tur, sayi in satirlar:
+        lemmalar.append({"lemma_no": lemma_no, "lemma": lemma, "tur": TURLER.get(tur, tur), "gecme_sayisi": sayi})
 
     return {"lemma_sayisi": len(lemmalar), "lemmalar": lemmalar}
 
@@ -99,8 +99,10 @@ SAYFA_BOYU = 20  # bir seferde en fazla 20 ayet gonder (Allah lafzinin koku cok 
 
 
 # Bir kokun gectigi ayetler. Ornek: /kok/klm/ayetler  ya da  /kok/klm/ayetler?sayfa=2
+# lemma_no verilirse sadece o kelimenin ayetleri gelir (sitede bir noktaya tiklayinca)
 @app.get("/kok/{kok}/ayetler")
-def ayetleri_getir(kok: str, sayfa: int = Query(1, ge=1, le=1000)):
+def ayetleri_getir(kok: str, sayfa: int = Query(1, ge=1, le=1000),
+                   lemma_no: int | None = Query(None, ge=1, le=100000)):
     with veritabanina_baglan() as baglanti:
         # Kok kac AYRI ayette geciyor?
         toplam = baglanti.execute(
@@ -110,8 +112,9 @@ def ayetleri_getir(kok: str, sayfa: int = Query(1, ge=1, le=1000)):
             JOIN lemmas ON lemmas.root_id = roots.root_id
             JOIN words  ON words.lemma_id = lemmas.lemma_id
             WHERE roots.root_bw = %s
+              AND (%s::int IS NULL OR lemmas.lemma_id = %s)
             """,
-            (kok,),
+            (kok, lemma_no, lemma_no),
         ).fetchone()[0]
 
         if toplam == 0:
@@ -124,6 +127,7 @@ def ayetleri_getir(kok: str, sayfa: int = Query(1, ge=1, le=1000)):
             """
             SELECT surahs.name_tr, ayahs.surah, ayahs.ayah,
                    array_agg(words.form_ar ORDER BY words.word_no) AS kelimeler,
+                   array_agg(words.word_no ORDER BY words.word_no) AS sira_nolari,
                    ayahs.text_ar
             FROM roots
             JOIN lemmas ON lemmas.root_id = roots.root_id
@@ -131,20 +135,22 @@ def ayetleri_getir(kok: str, sayfa: int = Query(1, ge=1, le=1000)):
             JOIN ayahs  ON ayahs.surah = words.surah AND ayahs.ayah = words.ayah
             JOIN surahs ON surahs.surah_id = words.surah
             WHERE roots.root_bw = %s
+              AND (%s::int IS NULL OR lemmas.lemma_id = %s)
             GROUP BY surahs.name_tr, ayahs.surah, ayahs.ayah, ayahs.text_ar
             ORDER BY ayahs.surah, ayahs.ayah
             LIMIT %s OFFSET %s
             """,
-            (kok, SAYFA_BOYU, (sayfa - 1) * SAYFA_BOYU),
+            (kok, lemma_no, lemma_no, SAYFA_BOYU, (sayfa - 1) * SAYFA_BOYU),
         ).fetchall()
 
     ayetler = []
-    for sure_adi, sure_no, ayet_no, kelimeler, metin in satirlar:
+    for sure_adi, sure_no, ayet_no, kelimeler, sira_nolari, metin in satirlar:
         ayetler.append({
             "sure": sure_adi,
             "sure_no": sure_no,
             "ayet_no": ayet_no,
             "gecen_kelimeler": kelimeler,
+            "kacinci_kelimeler": sira_nolari,   # sitede bu kelimeler renklendirilir
             "metin": metin,
         })
 

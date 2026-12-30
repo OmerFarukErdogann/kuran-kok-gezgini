@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   index.html - Sitenin ILK DENEMESI (prototip).
-  Arama kutusu + kok agi. Bilgileri API'den (garsondan) ister.
+  Arama kutusu + kok agi + ayetler. Bilgileri API'den (garsondan) ister.
   Calistirma: uvicorn api.main:app --reload   ->   http://127.0.0.1:8000/site/
   Uc bolumden olusur:
     <style>  : gorunus (renkler, boyutlar)       = CSS
@@ -36,7 +36,23 @@
   #graf { position: absolute; inset: 0; }
   #aciklama { position: absolute; left: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
   #aciklama i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
-  @media (max-width: 700px) { body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } 
+  body.panel-acik { grid-template-columns: 320px 1fr 400px; }
+  #panel { border-right: 0; border-left: 1px solid #d5dedb; }
+  #panel header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  #panel h2 { margin: 0; font-size: 34px; font-weight: 400; line-height: 1.3; }
+  #kapat, #daha { padding: 7px 14px; border: 1px solid #8fa39d; border-radius: 6px; background: #fff; color: inherit; }
+  #ozet { margin: 4px 0 12px; color: #4c625c; }
+  #ayetler { list-style: none; margin: 0 0 16px; padding: 0; }
+  #ayetler li { padding: 14px 0; border-top: 1px solid #e3eae8; }
+  #ayetler h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  #ayetler p { margin: 0; line-height: 2; font-size: 26px; }
+  #ayetler mark { background: #f7dfae; color: inherit; border-radius: 4px; padding: 0 3px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 1000px) { body.panel-acik { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+         body.panel-acik > aside:first-child { grid-column: 1 / -1; max-height: 34vh; border-bottom: 1px solid #d5dedb; } }
+  @media (max-width: 700px) { body, body.panel-acik { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+         body.panel-acik { height: auto; } body.panel-acik main { height: 50vh; }
+
          aside { max-height: 45vh; border-right: 0; border-bottom: 1px solid #d5dedb; } }
 </style>
 </head>
@@ -59,6 +75,12 @@
   <div id="graf"></div>
   <div id="aciklama"></div>
 </main>
+<aside id="panel" aria-label="Ayetler" hidden>
+  <header><h2 id="panel-baslik" class="arapca" lang="ar" dir="rtl"></h2><button id="kapat">Kapat</button></header>
+  <p id="ozet" role="status"></p>
+  <ul id="ayetler"></ul>
+  <button id="daha" hidden>Daha fazla ayet göster</button>
+</aside>
 
 <script src="cytoscape.min.js"></script>
 <script>
@@ -92,6 +114,7 @@ let graf, sonIstek = 0;
 async function ara(kelime) {
   durum.textContent = "Aranıyor…";
   liste.replaceChildren();
+  panelKapat();
   sonIstek++;                                  // eski arama hala surerse cizmesin
   if (graf) { graf.destroy(); graf = null; }   // onceki agi temizle
   try {
@@ -116,16 +139,17 @@ async function ara(kelime) {
 // 2) GRAF: ortaya koku, etrafina lemmalari koy
 async function grafCiz(kod) {
   const istek = ++sonIstek;
+  panelKapat();
   for (const d of liste.querySelectorAll("button")) d.setAttribute("aria-pressed", d.dataset.kod === kod);
   try {
     const yol = "/kok/" + encodeURIComponent(kod);
     const [kok, turev] = await Promise.all([iste(yol), iste(yol + "/lemmalar")]);
     if (istek !== sonIstek) return;            // bu arada baska koke tiklandiysa birak
 
-    const parcalar = [{ data: { id: "kok", yazi: kok.kok, renk: RENKLER["kök"], boy: 120, punto: 44 } }];
+    const parcalar = [{ data: { id: "kok", ad: kok.kok, yazi: kok.kok, renk: RENKLER["kök"], boy: 120, punto: 44 } }];
     turev.lemmalar.forEach((l, i) => {
       const boy = 58 + 11 * Math.log2(l.gecme_sayisi + 1) ** 0.9;    // cok gecen kelime = buyuk nokta
-      parcalar.push({ data: { id: "l" + i, yazi: `${l.lemma}\n${l.gecme_sayisi.toLocaleString("tr")}`, renk: renk(l.tur), boy, punto: 24 } });
+      parcalar.push({ data: { id: "l" + i, ad: l.lemma, no: l.lemma_no, yazi: `${l.lemma}\n${l.gecme_sayisi.toLocaleString("tr")}`, renk: renk(l.tur), boy, punto: 24 } });
       parcalar.push({ data: { source: "kok", target: "l" + i } });     // cizgi: kok -> lemma
     });
 
@@ -139,13 +163,78 @@ async function grafCiz(kod) {
             "color": "#fff", "font-size": "data(punto)", "font-family": "Sakkal Majalla, Traditional Arabic, Segoe UI, serif",
             "text-valign": "center", "text-halign": "center", "text-wrap": "wrap" } },
         { selector: "edge", style: { "width": 2, "line-color": "#a9bbb5" } },
+        { selector: "node.secili", style: { "border-width": 6, "border-color": "#e0a03a" } },
       ],
       // concentric: kok ortada, digerleri cevresinde halka
       layout: { name: "concentric", concentric: n => n.id() === "kok" ? 2 : 1, levelWidth: () => 1, minNodeSpacing: 28, padding: 60, animate: false },
     });
+    // Noktaya tiklaninca ayetleri ac. Kokun kendisine tiklanirsa butun ayetleri gelir.
+    graf.on("tap", "node", olay => {
+      graf.nodes().removeClass("secili");
+      olay.target.addClass("secili");
+      panelAc(kod, olay.target.data("ad"), olay.target.data("no"));
+    });
     if (graf.zoom() > 1.2) { graf.zoom(1.2); graf.center(); }
   } catch (hata) { if (istek === sonIstek) hataGoster(hata); }
 }
+
+// 3) AYETLER: tiklanan kelimenin gectigi ayetleri sagdaki panelde goster
+const panel = document.getElementById("panel"), ozet = document.getElementById("ozet");
+const ayetListesi = document.getElementById("ayetler"), daha = document.getElementById("daha");
+let acik = null;                               // panelde su an acik olan kelime
+
+function grafiSigdir() { if (graf) { graf.resize(); graf.fit(undefined, 60); if (graf.zoom() > 1.2) { graf.zoom(1.2); graf.center(); } } }
+
+function panelKapat() {
+  acik = null;
+  if (panel.hidden) return;
+  panel.hidden = true;
+  document.body.classList.remove("panel-acik");
+  if (graf) graf.nodes().removeClass("secili");
+  grafiSigdir();
+}
+
+function panelAc(kod, ad, lemmaNo) {
+  const ilkAcilis = panel.hidden;
+  acik = { kod, lemmaNo, sayfa: 0 };
+  document.getElementById("panel-baslik").textContent = ad;
+  ayetListesi.replaceChildren();
+  panel.hidden = false; panel.scrollTop = 0;
+  document.body.classList.add("panel-acik");
+  if (ilkAcilis) grafiSigdir();
+  sayfaGetir();
+}
+
+async function sayfaGetir() {                  // ayetler 20'ser 20'ser gelir
+  const bu = acik;
+  daha.hidden = true;
+  if (bu.sayfa === 0) ozet.textContent = "Ayetler getiriliyor…";
+  try {
+    const veri = await iste(`/kok/${encodeURIComponent(bu.kod)}/ayetler?sayfa=${bu.sayfa + 1}` + (bu.lemmaNo ? `&lemma_no=${bu.lemmaNo}` : ""));
+    if (bu !== acik) return;                   // bu arada baska noktaya tiklandi
+    bu.sayfa++;
+    ozet.textContent = `${veri.ayet_sayisi.toLocaleString("tr")} ayette geçiyor`;
+    for (const a of veri.ayetler) {
+      const satir = document.createElement("li"), baslik = document.createElement("h3"), metin = document.createElement("p");
+      baslik.textContent = `${a.sure} ${a.ayet_no}`;
+      metin.className = "arapca"; metin.lang = "ar"; metin.dir = "rtl";
+      a.metin.split(" ").forEach((kelime, i) => {
+        if (i) metin.append(" ");
+        if (a.kacinci_kelimeler.includes(i + 1)) {   // aranan kelimeyi renklendir
+          const m = document.createElement("mark"); m.textContent = kelime; metin.append(m);
+        } else metin.append(kelime);
+      });
+      satir.append(baslik, metin); ayetListesi.append(satir);
+    }
+    daha.hidden = ayetListesi.children.length >= veri.ayet_sayisi;
+  } catch (hata) {
+    if (bu !== acik) return;
+    ozet.textContent = hata instanceof TypeError ? "API'ye ulaşılamadı. Terminalde uvicorn çalışıyor mu?" : hata.message;
+    daha.hidden = bu.sayfa === 0;
+  }
+}
+daha.onclick = sayfaGetir;
+document.getElementById("kapat").onclick = panelKapat;
 
 document.getElementById("arama").onsubmit = olay => {
   olay.preventDefault();                       // sayfa yenilenmesin
