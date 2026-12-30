@@ -11,7 +11,7 @@ from pathlib import Path
 
 import psycopg                        # PostgreSQL ile konusan paket
 from dotenv import dotenv_values      # .env dosyasini okuyan paket
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 app = FastAPI(title="Kuran Kök Gezgini API")
 
@@ -89,3 +89,59 @@ def lemmalari_getir(kok: str):
         lemmalar.append({"lemma": lemma, "tur": TURLER.get(tur, tur), "gecme_sayisi": sayi})
 
     return {"lemma_sayisi": len(lemmalar), "lemmalar": lemmalar}
+
+
+SAYFA_BOYU = 20  # bir seferde en fazla 20 ayet gonder (Allah lafzinin koku cok ayette geciyor)
+
+
+# Bir kokun gectigi ayetler. Ornek: /kok/klm/ayetler  ya da  /kok/klm/ayetler?sayfa=2
+@app.get("/kok/{kok}/ayetler")
+def ayetleri_getir(kok: str, sayfa: int = Query(1, ge=1, le=1000)):
+    with veritabanina_baglan() as baglanti:
+        # Kok kac AYRI ayette geciyor?
+        toplam = baglanti.execute(
+            """
+            SELECT COUNT(DISTINCT (words.surah, words.ayah))
+            FROM roots
+            JOIN lemmas ON lemmas.root_id = roots.root_id
+            JOIN words  ON words.lemma_id = lemmas.lemma_id
+            WHERE roots.root_bw = %s
+            """,
+            (kok,),
+        ).fetchone()[0]
+
+        if toplam == 0:
+            raise HTTPException(status_code=404, detail="Bu kök bulunamadı")
+
+        # db/03_queries.sql dosyasindaki 5. sorgunun benzeri.
+        # Fark: kok ayni ayette iki kez gecerse ayet yine BIR kez gelir (GROUP BY),
+        # gecen kelimeler array_agg ile bir listede toplanir.
+        satirlar = baglanti.execute(
+            """
+            SELECT surahs.name_tr, ayahs.surah, ayahs.ayah,
+                   array_agg(words.form_ar ORDER BY words.word_no) AS kelimeler,
+                   ayahs.text_ar
+            FROM roots
+            JOIN lemmas ON lemmas.root_id = roots.root_id
+            JOIN words  ON words.lemma_id = lemmas.lemma_id
+            JOIN ayahs  ON ayahs.surah = words.surah AND ayahs.ayah = words.ayah
+            JOIN surahs ON surahs.surah_id = words.surah
+            WHERE roots.root_bw = %s
+            GROUP BY surahs.name_tr, ayahs.surah, ayahs.ayah, ayahs.text_ar
+            ORDER BY ayahs.surah, ayahs.ayah
+            LIMIT %s OFFSET %s
+            """,
+            (kok, SAYFA_BOYU, (sayfa - 1) * SAYFA_BOYU),
+        ).fetchall()
+
+    ayetler = []
+    for sure_adi, sure_no, ayet_no, kelimeler, metin in satirlar:
+        ayetler.append({
+            "sure": sure_adi,
+            "sure_no": sure_no,
+            "ayet_no": ayet_no,
+            "gecen_kelimeler": kelimeler,
+            "metin": metin,
+        })
+
+    return {"ayet_sayisi": toplam, "sayfa": sayfa, "ayetler": ayetler}
