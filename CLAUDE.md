@@ -84,7 +84,9 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - ✅ 30 Ara: API'nin üç temel adresi hazır: `/kok/{kok}`, `/kok/{kok}/lemmalar`, `/kok/{kok}/ayetler?sayfa=N` (20'şer ayet; ayet tekrarsız, geçen kelimeler liste). Doğrulama: klm → 75 kelime, 71 ayet, 7 lemma (öğrencinin Google'dan bulduğu sayılarla aynı). Öğrenci grafta ortada kök, etrafında lemmalar olacağını kendisi söyledi.
 - İyileştirme notu: her istekte yeni veritabanı bağlantısı açılıyor (~115 ms); bağlantı havuzu (psycopg_pool) ile düşürülebilir.
 - ✅ 30 Ara: `/ara?q=...` (`api/arama.py`): Türkçe ya da Arapça yazıdan kök bulur. Yöntem: sesli harfler atılıp sessiz "iskelet" karşılaştırılır (kalem → klm), sıralama okunuş benzerliğiyle. 33 örnekte beklenen kök ilk sırada; "kalem"de klm ve qlm eşit (ikisi de çıkar). Anlamdan arama YOK ("namaz" sonuç vermez, "salat" verir).
-- ⏭️ Sıradaki: React arayüzü (arama kutusu → graf → ayetler). API'de kalanlar: lemmaya göre ayetler, bağlantı havuzu. Finaller ~7–24 Ocak; arada ara verilecek.
+- ✅ 30 Ara: İlk site PROTOTİPİ `site/index.html` (düz HTML/JS + yerel `cytoscape.min.js`), FastAPI `/site/` adresinde sunuyor. Arama → kök listesi → graf (ortada kök, çevrede lemmalar; renk = tür, boy = sıklık). `?q=kalem` ile doğrudan açılır. Asıl arayüz Next.js/React ile yapılacak; bu mantık oraya taşınır.
+- Arama fikri (30 Ara, öğrencinin "yasin" denemesinden): mukattaa harfleri (يسٓ) köksüz olduğu için bulunmuyor, onun yerine sesi benzeyen ilgisiz ثني kökü çıkıyor. İleride sure adıyla arama eklenebilir, zayıf eşleşmeler "benzer sonuç" diye ayrılabilir.
+- ⏭️ Sıradaki: noktaya tıklayınca ayetler paneli (API'ye lemmaya göre ayetler eklenmeli), sonra React'e geçiş. Bağlantı havuzu hâlâ yok. Finaller ~7–24 Ocak; arada ara verilecek.
 
 ## Ortam
 

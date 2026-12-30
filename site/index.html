@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!--
+  index.html - Sitenin ILK DENEMESI (prototip).
+  Arama kutusu + kok agi. Bilgileri API'den (garsondan) ister.
+  Calistirma: uvicorn api.main:app --reload   ->   http://127.0.0.1:8000/site/
+  Uc bolumden olusur:
+    <style>  : gorunus (renkler, boyutlar)       = CSS
+    <body>   : sayfadaki parcalar (kutu, dugme)  = HTML
+    <script> : davranis (tiklayinca ne olacak)   = JavaScript
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuran Kök Gezgini</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 320px 1fr;
+         font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: #17302b; background: #fff; }
+  aside { padding: 24px 20px; border-right: 1px solid #d5dedb; overflow-y: auto; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 0 0 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 9px 11px; border: 1px solid #8fa39d; border-radius: 6px; }
+  button { font: inherit; cursor: pointer; }
+  form button { padding: 9px 16px; border: 0; border-radius: 6px; background: #17483e; color: #fff; }
+  :focus-visible { outline: 3px solid #e0a03a; outline-offset: 1px; }
+  #durum { margin: 16px 0 8px; color: #4c625c; }
+  #sonuclar { list-style: none; margin: 0; padding: 0; }
+  #sonuclar button { width: 100%; display: flex; justify-content: space-between; align-items: center;
+         padding: 8px 10px; border: 0; border-bottom: 1px solid #e3eae8; background: none; color: inherit; text-align: left; }
+  #sonuclar button:hover { background: #f0f5f3; }
+  #sonuclar button[aria-pressed="true"] { background: #dcebe6; }
+  .arapca { font-family: "Sakkal Majalla", "Traditional Arabic", "Segoe UI", serif; font-size: 28px; line-height: 1.4; }
+  main { position: relative; min-height: 0; background: #f2f6f5; }
+  #graf { position: absolute; inset: 0; }
+  #aciklama { position: absolute; left: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+  #aciklama i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
+  @media (max-width: 700px) { body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } 
+         aside { max-height: 45vh; border-right: 0; border-bottom: 1px solid #d5dedb; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Kuran Kök Gezgini</h1>
+  <form id="arama">
+    <div style="flex:1;min-width:0">
+      <label for="kutu">Kelime ara</label>
+      <div style="display:flex;gap:8px">
+        <input id="kutu" placeholder="kalem, rahmet, كتاب" autocomplete="off" maxlength="50" required>
+        <button>Ara</button>
+      </div>
+    </div>
+  </form>
+  <p id="durum" role="status">Bir kelime yaz, köklerini görelim.</p>
+  <ul id="sonuclar"></ul>
+</aside>
+<main>
+  <div id="graf"></div>
+  <div id="aciklama"></div>
+</main>
+
+<script src="cytoscape.min.js"></script>
+<script>
+// Sozcuk turune gore renkler. Aciklama satiri da buradan uretilir.
+const RENKLER = { "kök": "#17302b", "isim": "#23715f", "fiil": "#a8481f", "sıfat": "#5a55a3", "diğer": "#5f6b68" };
+const durum = document.getElementById("durum");
+const liste = document.getElementById("sonuclar");
+const renk = tur => RENKLER[tur] || (tur === "özel isim" ? RENKLER["isim"] : RENKLER["diğer"]);
+
+for (const [ad, r] of Object.entries(RENKLER)) {
+  const s = document.createElement("span"), nokta = document.createElement("i");
+  nokta.style.background = r;
+  s.append(nokta, ad);
+  document.getElementById("aciklama").append(s);
+}
+
+// Garsona siparis ver: adresi iste, gelen JSON cevabini dondur.
+async function iste(adres) {
+  const cevap = await fetch(adres);
+  const veri = await cevap.json();
+  if (!cevap.ok) throw new Error(typeof veri.detail === "string" ? veri.detail : "İstek anlaşılamadı");
+  return veri;
+}
+
+function hataGoster(hata) {
+  durum.textContent = hata instanceof TypeError ? "API'ye ulaşılamadı. Terminalde uvicorn çalışıyor mu?" : hata.message;
+}
+
+// 1) ARAMA: yazilan kelimenin koklerini listele
+let graf, sonIstek = 0;
+async function ara(kelime) {
+  durum.textContent = "Aranıyor…";
+  liste.replaceChildren();
+  sonIstek++;                                  // eski arama hala surerse cizmesin
+  if (graf) { graf.destroy(); graf = null; }   // onceki agi temizle
+  try {
+    const veri = await iste("/ara?q=" + encodeURIComponent(kelime));
+    durum.textContent = veri.sonuc_sayisi === 1 ? "1 kök bulundu:"
+                      : veri.sonuc_sayisi ? `${veri.sonuc_sayisi} kök bulundu. Birini seç:`
+                                          : "Kök bulunamadı. Arama anlama değil sese bakar; başka bir kelime dene.";
+    for (const s of veri.sonuclar) {
+      const satir = document.createElement("li"), dugme = document.createElement("button");
+      const kok = document.createElement("span"), bilgi = document.createElement("span");
+      kok.className = "arapca"; kok.lang = "ar"; kok.dir = "rtl"; kok.textContent = s.kok;
+      bilgi.textContent = `${s.kod} · ${s.gecme_sayisi.toLocaleString("tr")} kez`;
+      dugme.append(bilgi, kok);
+      dugme.dataset.kod = s.kod;
+      dugme.onclick = () => grafCiz(s.kod);
+      satir.append(dugme); liste.append(satir);
+    }
+    if (veri.sonuclar.length) await grafCiz(veri.sonuclar[0].kod);   // ilk sonucu hemen goster
+  } catch (hata) { hataGoster(hata); }
+}
+
+// 2) GRAF: ortaya koku, etrafina lemmalari koy
+async function grafCiz(kod) {
+  const istek = ++sonIstek;
+  for (const d of liste.querySelectorAll("button")) d.setAttribute("aria-pressed", d.dataset.kod === kod);
+  try {
+    const yol = "/kok/" + encodeURIComponent(kod);
+    const [kok, turev] = await Promise.all([iste(yol), iste(yol + "/lemmalar")]);
+    if (istek !== sonIstek) return;            // bu arada baska koke tiklandiysa birak
+
+    const parcalar = [{ data: { id: "kok", yazi: kok.kok, renk: RENKLER["kök"], boy: 120, punto: 44 } }];
+    turev.lemmalar.forEach((l, i) => {
+      const boy = 58 + 11 * Math.log2(l.gecme_sayisi + 1) ** 0.9;    // cok gecen kelime = buyuk nokta
+      parcalar.push({ data: { id: "l" + i, yazi: `${l.lemma}\n${l.gecme_sayisi.toLocaleString("tr")}`, renk: renk(l.tur), boy, punto: 24 } });
+      parcalar.push({ data: { source: "kok", target: "l" + i } });     // cizgi: kok -> lemma
+    });
+
+    if (graf) graf.destroy();
+    graf = cytoscape({
+      container: document.getElementById("graf"),
+      elements: parcalar,
+      minZoom: 0.2, maxZoom: 2.5,
+      style: [
+        { selector: "node", style: { "label": "data(yazi)", "background-color": "data(renk)", "width": "data(boy)", "height": "data(boy)",
+            "color": "#fff", "font-size": "data(punto)", "font-family": "Sakkal Majalla, Traditional Arabic, Segoe UI, serif",
+            "text-valign": "center", "text-halign": "center", "text-wrap": "wrap" } },
+        { selector: "edge", style: { "width": 2, "line-color": "#a9bbb5" } },
+      ],
+      // concentric: kok ortada, digerleri cevresinde halka
+      layout: { name: "concentric", concentric: n => n.id() === "kok" ? 2 : 1, levelWidth: () => 1, minNodeSpacing: 28, padding: 60, animate: false },
+    });
+    if (graf.zoom() > 1.2) { graf.zoom(1.2); graf.center(); }
+  } catch (hata) { if (istek === sonIstek) hataGoster(hata); }
+}
+
+document.getElementById("arama").onsubmit = olay => {
+  olay.preventDefault();                       // sayfa yenilenmesin
+  ara(document.getElementById("kutu").value.trim());
+};
+
+// Adreste ?q=kalem varsa dogrudan onu ara
+const ilk = new URLSearchParams(location.search).get("q");
+if (ilk) { document.getElementById("kutu").value = ilk; ara(ilk); }
+</script>
+</body>
+</html>

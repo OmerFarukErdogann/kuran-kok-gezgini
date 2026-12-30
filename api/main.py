@@ -13,6 +13,7 @@ from pathlib import Path
 import psycopg                        # PostgreSQL ile konusan paket
 from dotenv import dotenv_values      # .env dosyasini okuyan paket
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 
 from api.arama import ara, dizin_kur  # kendi yazdigimiz arama modulu
 
@@ -169,3 +170,7 @@ def arama_dizini():
 def kok_ara(q: str = Query(min_length=1, max_length=50)):
     sonuclar = ara(arama_dizini(), q)
     return {"aranan": q, "sonuc_sayisi": len(sonuclar), "sonuclar": sonuclar}
+
+
+# "site" klasorundeki sayfayi da bu program sunar: http://127.0.0.1:8000/site/
+app.mount("/site", StaticFiles(directory=Path(__file__).resolve().parent.parent / "site", html=True), name="site")
