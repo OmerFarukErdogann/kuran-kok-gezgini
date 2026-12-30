@@ -15,3 +15,6 @@ __pycache__/
 .vscode/
 Thumbs.db
 desktop.ini
+
+# Sifre dosyasi: ASLA GitHub'a gitmemeli
+.env

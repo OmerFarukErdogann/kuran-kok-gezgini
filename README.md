@@ -40,6 +40,19 @@ psql -U postgres -d kuran_kok -f db/04_indexes.sql  # indeksler
 psql -U postgres -d kuran_kok -f db/05_ayahs.sql    # ayet metinleri tablosu
 ```
 
+## API
+
+`.env.example` dosyasını `.env` adıyla kopyalayıp PostgreSQL şifrenizi yazın, sonra (Git Bash):
+
+```bash
+python -m venv ~/kuran-venv
+source ~/kuran-venv/Scripts/activate
+pip install -r requirements.txt
+uvicorn api.main:app --reload
+```
+
+Örnek: http://127.0.0.1:8000/kok/klm
+
 ## İlk bulgular (v0.4)
 
 | | Sayı |

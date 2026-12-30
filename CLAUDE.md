@@ -77,7 +77,11 @@ Danışman: Rabia Tintin. GitHub: `OmerFarukErdogann/kuran-kok-gezgini`.
 - ✅ 23 Ara: Öğrenci 1 dakikalık anlatımı kendi cümleleriyle kurdu (özetin başında "Kısaca"). Özete terimler sözlüğü eklendi.
 - ✅ Ara rapor formu dolduruldu: Masaüstü/"Ara Rapor - Omer Faruk Erdogan.docx" ve .pdf (aşama 3/10, TÜBİTAK 2209-A). Hocanın orijinali "Bitirme Projesi Ara Rapor Formu.docx" değiştirilmedi. Öğrenci no 2311505274.
 - ✅ 24 Ara: Öğrenci ara rapor işini hallettiğini söyledi (form + TÜBİTAK eki, e-posta). Hocaya gösterim gerekirse: pgAdmin demosu + GitHub + özet.
-- ⏭️ Sıradaki: FastAPI (API = site ile veritabanı arasındaki "garson"). Finaller ~7–24 Ocak; arada ara verilecek.
+- ✅ 30 Ara: `api/main.py` (FastAPI) veritabanına bağlandı. `/kok/{kok}` → kök, harf sayısı, geçme sayısı. Öğrenci tarayıcıda çalıştırdı (klm → 75). Şifre `.env` dosyasında (`DB_PASSWORD`, git'e gitmez; **içeriğini okuma/yazdırma**).
+- Python ortamı OneDrive dışında: `source ~/kuran-venv/Scripts/activate`, sonra `uvicorn api.main:app --reload`.
+- Öğrenci ق (q) ile ك (k) köklerini karıştırdı (qlm=kalem 4, klm=söz 75). Kökleri Türkçe "k-l-m" diye yazma; Arapçası ve Buckwalter hali ile yaz. Öğrenci sonuçları Google'dan kontrol ediyor, teşvik et.
+- Veride köklerin Türkçe anlamı yok; kaynak ileride bulunacak.
+- ⏭️ Sıradaki: API'ye kök → lemmalar, sonra kök → ayetler adresleri. Finaller ~7–24 Ocak; arada ara verilecek.
 
 ## Ortam
 

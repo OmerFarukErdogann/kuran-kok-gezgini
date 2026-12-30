@@ -22,7 +22,7 @@ veritabanımızda düzenledik.
 
 | Kavram | Anlamı | Türkçe örnek | Kur'an'dan örnek |
 | --- | --- | --- | --- |
-| Kök | Kelime ailesinin özü | kulak | ق-ل-م (k-l-m) |
+| Kök | Kelime ailesinin özü | kulak | ق-ل-م (q-l-m) |
 | Lemma | Aileden bir kelimenin sözlükteki hali | kulaklık, kulakçık | قَلَم (kalem) |
 | Form | Kelimenin metinde geçtiği, ek almış hali | kulaklığımı | بِٱلْقَلَمِ (bil-kalemi, "kalem ile") |
 
@@ -155,7 +155,7 @@ Sırada bu veriyi kullanıcıya gösterecek kısımlar var.
 
 | Terim | Basitçe | Projede |
 | --- | --- | --- |
-| Kök | Kelime ailesinin özü | ق-ل-م (k-l-m) |
+| Kök | Kelime ailesinin özü | ق-ل-م (q-l-m) |
 | Lemma | Kelimenin sözlükteki hali | قَلَم (kalem) |
 | Form | Kelimenin metinde geçtiği hali | بِٱلْقَلَمِ (kalem ile) |
 | CSV | Virgülle ayrılmış, en basit tablo dosyası | `data/processed/*.csv` |
